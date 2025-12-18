@@ -3,11 +3,20 @@ package com.college;
 import java.util.List;
 
 public class User {
+    private int id;
     private String firstName;
     private String lastName;
     private String phone;
     private String username;
     private List<User> followers;
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 
     public User () {
     }

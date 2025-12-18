@@ -71,5 +71,38 @@ public class DbUtils {
 
     }
 
+    public User getUser(String username, String phone){
+        try {
+            PreparedStatement preparedStatement = this.connection.prepareStatement("SELECT id FROM users WHERE username=? AND phone =?");
+            preparedStatement.setString(1, username);
+            preparedStatement.setString(2, phone);
+            ResultSet resultSet = preparedStatement.executeQuery();
+            if(resultSet.next()){
+                User user = new User();
+                user.setId(resultSet.getInt(1));
+                return user;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return null;
+    }
 
+    public boolean isUsernameAvailable(String username) {//פונקציה שבודקת אם קיים כבר יוזרניים כזה
+        try {
+            PreparedStatement preparedStatement=this.connection.prepareStatement("SELECT id FROM users WHERE username=?");//נריץ שאילתא בקונסול ונעתיק לפריפרד סטייטמנט
+            preparedStatement.setString(1,username);
+            preparedStatement.setMaxRows(1);//אם מצאתי יוזרניים 1 אז הוא כבר תפוס, אין טעם להמשיך לעבור, דרך חלופית לכתוב לאחר הסימן שאלה למלעלה LIMIT 1
+            ResultSet resultSet = preparedStatement.executeQuery();//כרגיל נעטוף בטריי קאץ'
+            //אני רוצה לדעת כמה חזר אם חזר 1 או 0, כי הגבלתי ל1
+            if(resultSet.next()) {
+                return false;//אם יש הבא, כלומר חזר 1 אז תחזיר טרו (יוזרניים קיים!)
+            }
+            return true;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+    }
+
+//אחרי שבנינו את 2 הפונקציות האלה, נחזור לקונטרולר ונוסיף 2 מתודות
 }
+    }

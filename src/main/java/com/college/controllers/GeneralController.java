@@ -1,9 +1,7 @@
 package com.college.controllers;
 
 
-import com.college.AllUsersResponse;
-import com.college.BasicResponse;
-import com.college.User;
+import com.college.*;
 import com.college.utils.DbUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -11,10 +9,8 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.PostConstruct;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
-import static com.college.utils.Errors.ERROR_MISSING_FIRST_NAME;
-import static com.college.utils.Errors.ERROR_MISSING_LAST_NAME;
+import static com.college.utils.Errors.*;
 
 
 @RestController
@@ -52,6 +48,31 @@ public class GeneralController {//קונטרולר->מחלקה שמאזינה ל
             }
         } else {
             return new BasicResponse(false, ERROR_MISSING_FIRST_NAME);
+        }
+    }
+
+    @RequestMapping("is-username-available")
+    public BasicResponse isUsernameAvailable (String username) {
+        if(username!=null&& !username.isEmpty()) {
+            boolean available= dbUtils.isUsernameAvailable(username);
+            //ועכשיו כל מה שנשאר זה להגיש את זה לקליינט
+            //יצרנו מחלקה חדשה בשם בוליאןרספונס
+            return new BooleanResponse(true,null,available);//לא יודעת למה לא עשה שגיאה אצל שי, בגלל שירשנו מתוך הבייסיק רספונס היינו צריכים להגדיר בבנאי של המחלקה החדשה שיקבל 3 פרמטרים ולא 1! כתבתי גם הערות במחלקה של הבן
+
+        }else{
+            return new BasicResponse(false, ERROR_MISSING_USERNAME);//יחזיר קוד שגיאה מתאים (לא היה לנו קוד שגיאה של שם משתמש אז הוספנו אותו במחלקה)
+        }
+    }
+    //ניצור מתודה שמבצעת רישום sign-in
+    @RequestMapping("sign-in")
+    public BasicResponse signIn (String username,String phone) {//אמור לקבל סיסמה, אבל מלכתחילה לא יצרנו שדה כזה (נתקן שבוע הבא)
+        if(username!=null&& !username.isEmpty()) {
+            if(phone!=null && !phone.isEmpty()) {//גם פה אנחנו בודקים עבור סיסמה! נשנה בהמשך}
+                User user= dbUtils.getUser(username,phone);
+                return new UserResponse(user,null,true);//שי כתב הפוך את מה שהוא מקבל, אצלי המחלקה מקבלת קודם כל את היוזר, ואז את הפרמטרים ממחלקת האב
+            }
+        }else{
+            return new BasicResponse(false, ERROR_MISSING_PASSWORD);//יחזיר קוד שגיאה מתאים (לא היה לנו קוד שגיאה של שם משתמש אז הוספנו אותו במחלקה)
         }
     }
 
